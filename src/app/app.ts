@@ -1,8 +1,12 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { VyoraData } from './core/data';
+import { SettingsService } from './core/settings';
 
 @Component({ selector: 'app-root', imports: [RouterOutlet, RouterLink, RouterLinkActive], templateUrl: './app.html', styleUrl: './app.scss' })
 export class App {
+  readonly data = inject(VyoraData);
+  readonly settings = inject(SettingsService);
   readonly mobileOpen = signal(false);
   readonly notificationOpen = signal(false);
   readonly profileOpen = signal(false);

@@ -11,6 +11,12 @@
 npm-debug.log
 yarn-error.log
 
+# Python backend
+/backend/.venv/
+/backend/.env
+/backend/__pycache__/
+/backend/**/*.py[cod]
+
 # IDEs and editors
 .idea/
 .project
