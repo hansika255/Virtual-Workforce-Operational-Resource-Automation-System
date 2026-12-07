@@ -1,70 +1,110 @@
 # VYORA
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+VYORA is an AI-powered company workspace for managing a team of AI employees. Create and assign work, interview and appoint employees, review approvals, and bring employees into a voice-enabled meeting room.
 
-## Development server
+## What it includes
 
-To start a local development server, run:
+- **Company overview:** workforce, tasks, approvals, activity, and company settings.
+- **AI employees:** create employees with a role, department, provider, model, and work instructions; open a private employee workspace.
+- **Recruitment:** interview a candidate with Gemini or Groq, continue the conversation with multi-turn context, review an AI-generated assessment, and appoint the candidate.
+- **Team meetings:** invite employees, address one by name or ask the team, type or use browser speech recognition, and hear replies through browser speech synthesis.
+- **Tasks and approvals:** create tasks, delegate work, track progress, and review employee-submitted work.
+- **Controlled integrations:** assign resource-specific permissions, review action requests, and inspect audit history.
 
-```bash
-ng serve
+The integration adapters are currently prepared or inactive. GitHub, local workspace, and banking operations are not connected or executed by this app.
+
+## Technology
+
+- Frontend: Angular, TypeScript, and RxJS
+- Backend: FastAPI, Pydantic, and SQLAlchemy
+- Database: PostgreSQL via psycopg
+- AI providers: Google Gemini via its REST API and Groq via the official Groq Python SDK
+
+## Requirements
+
+- Node.js and npm
+- Python 3.10 or later
+- PostgreSQL
+- A Gemini API key and/or Groq API key for AI features
+
+## Run locally
+
+### 1. Configure the backend
+
+Create a PostgreSQL database, then create `backend/.env` with your local settings:
+
+```dotenv
+APP_ENV=development
+DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/vyora
+CORS_ORIGINS=http://localhost:4200,http://127.0.0.1:4200
+GEMINI_API_KEY=
+GROQ_API_KEY=
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Add the provider keys you plan to use. Keep this file private; keys are read by the backend and are not sent to the browser. URL-encode special characters in the database username or password if needed.
 
-## Code scaffolding
+From the repository root, create and activate a virtual environment, then install the backend dependencies:
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Start the API from the `backend` directory:
 
-```bash
-ng generate --help
+```powershell
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-## Building
+For local development, the API creates missing database tables at startup and seeds the prepared integration records.
 
-To build the project run:
+### 2. Start the frontend
 
-```bash
-ng build
+In a second terminal, from the repository root:
+
+```powershell
+npm ci
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Open [http://localhost:4200](http://localhost:4200). The frontend expects the API at `http://localhost:8000`.
 
-## Running unit tests
+## AI providers
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Provider credentials are configured only in `backend/.env`:
 
-```bash
-ng test
+- Google Gemini defaults to `gemini-2.5-flash`.
+- Groq defaults to `openai/gpt-oss-120b` and uses the official async Groq SDK with a VYORA application User-Agent.
+
+The Settings page shows whether a provider key is present on the backend. This reports configuration status, not whether the provider will accept the key or model. The API's provider endpoint is `GET /api/ai/providers`; chat and interview turns use `POST /api/ai/chat`.
+
+## API and health checks
+
+FastAPI's interactive API documentation is available at [http://localhost:8000/docs](http://localhost:8000/docs). The database health endpoint is `GET /health/db`.
+
+Main API groups:
+
+- `/api/employees`
+- `/api/tasks`
+- `/api/approvals`
+- `/api/ai`
+- `/api/integrations`
+- `/api/permissions`
+- `/api/actions`
+
+## Tests and production build
+
+Run the backend test suite from the `backend` directory:
+
+```powershell
+python -m unittest discover -s tests -v
 ```
 
-## Running end-to-end tests
+Run Angular unit tests and create a production build from the repository root:
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
+```powershell
+npm test
+npm run build
 ```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-
-
-## Gemini and Groq setup
-
-The backend can call Google Gemini and Groq for goal planning, candidate interviews, and employee workspace chat. Provider keys stay on the backend.
-
-1. Create `backend/.env` and set `GEMINI_API_KEY` and/or `GROQ_API_KEY` there. Set `DATABASE_URL` as well if your database needs it.
-2. Install backend dependencies with `pip install -r backend/requirements.txt`.
-3. Start the API from the `backend` directory with `uvicorn main:app --reload`.
-
-Supported models are `gemini-2.5-flash` and `llama-3.3-70b-versatile`. The API exposes `GET /api/ai/providers` for server-side configuration status and `POST /api/ai/chat` for model requests.
